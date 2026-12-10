@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valentín Quezada-Amour — Game Designer &amp; Developer</title>
+<meta name="description" content="Portfolio of Valentín Quezada-Amour: level and puzzle design, VR prototypes in Unity, and user-tested interactive work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ---------- tokens ---------- */
+  :root{
+    --paper:#E9EEF2;      /* grid-paper background */
+    --grid:#D3DBE3;       /* grid lines */
+    --ink:#1A2433;        /* text, walls */
+    --muted:#566273;      /* secondary text */
+    --greybox:#C3CBD5;    /* gray-box rooms */
+    --key:#F2B705;        /* collectible / highlight */
+    --path:#1F8A7A;       /* player route, links */
+    --door:#D9482B;       /* locked door */
+    --max:1080px;
+    --display:"Bricolage Grotesque", system-ui, sans-serif;
+    --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);font:17px/1.6 var(--body);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:32px 32px;
+  }
+  a{color:var(--path);text-underline-offset:3px;text-decoration-thickness:1.5px}
+  a:hover{color:var(--ink)}
+  :focus-visible{outline:3px solid var(--key);outline-offset:3px;border-radius:2px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:5;background:rgba(233,238,242,.92);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+  nav .me{font:800 18px var(--display);color:var(--ink);text-decoration:none}
+  nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+  nav ul a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+  nav ul a:hover{color:var(--path)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 56px}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  h1{font:800 clamp(42px,6.2vw,76px)/0.98 var(--display);letter-spacing:-0.02em;margin:0 0 22px}
+  .lede{font-size:20px;max-width:34em;margin:0 0 26px}
+  .facts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px;padding:0;list-style:none}
+  .facts li{background:#fff;border:2px solid var(--ink);padding:4px 12px;font-size:15px;font-weight:700}
+  .cta{display:flex;flex-wrap:wrap;gap:14px}
+  .btn{display:inline-block;font:700 16px var(--body);padding:11px 20px;border:2px solid var(--ink);text-decoration:none;color:var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);transition:transform .12s, box-shadow .12s}
+  .btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);color:var(--ink)}
+  .btn.primary{background:var(--key)}
+
+  /* level map */
+  .map{width:100%;height:auto;display:block}
+  .map .room{fill:var(--greybox);stroke:var(--ink);stroke-width:3}
+  .map .room.start{fill:#fff}
+  .map .room.goal{fill:#fff}
+  .map .label{font:700 13px var(--body);fill:var(--ink)}
+  .map .route{fill:none;stroke:var(--path);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 9}
+  .map .door{fill:var(--door)}
+  .map .doorOpen{fill:var(--path)}
+  .map .key{fill:var(--key);stroke:var(--ink);stroke-width:2}
+  .map-caption{font-size:14px;color:var(--muted);margin-top:10px}
+  @media (prefers-reduced-motion:no-preference){
+    .map .route{stroke-dashoffset:600;animation:walk 3.2s ease-out .4s forwards}
+    .map .player{animation:pop .3s ease-out 3.5s both}
+    @keyframes walk{to{stroke-dashoffset:0}}
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  }
+  .map .player{transform-box:fill-box;transform-origin:center;fill:var(--ink)}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0;border-top:2px solid var(--ink)}
+  h2{font:800 clamp(30px,3.6vw,42px)/1.05 var(--display);letter-spacing:-0.015em;margin:0 0 8px}
+  .intro{color:var(--muted);max-width:40em;margin:0 0 36px}
+
+  /* featured projects */
+  .feature{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:start;margin-bottom:56px}
+  .feature:nth-of-type(even) .media{order:2}
+  .media{position:relative;aspect-ratio:16/9;background:var(--ink);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--greybox)}
+  .media.tall{aspect-ratio:auto;background:#0B3AD6}
+  .media.tall img{display:block;width:100%;height:auto}
+  .media iframe,.media video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .media .soon{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#C9D3DE;font-size:15px;padding:20px}
+  .media .soon b{display:block;font:800 22px var(--display);color:#fff;margin-bottom:4px}
+  h3{font:800 28px/1.1 var(--display);margin:0 0 6px}
+  .role{font-weight:700;margin:0 0 4px}
+  .meta{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .feature ul{margin:0 0 16px;padding-left:20px}
+  .feature li{margin-bottom:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 14px}
+  .tags li{font-size:14px;border:1.5px solid var(--ink);padding:2px 9px;background:#fff}
+  .stat{display:inline-block;background:var(--key);border:2px solid var(--ink);padding:2px 10px;font-weight:700}
+
+  /* other work list */
+  .list{list-style:none;margin:0;padding:0;background:#fff;border:2px solid var(--ink)}
+  .list li{display:grid;grid-template-columns:220px 1fr auto;gap:20px;padding:18px 22px;border-top:1.5px solid var(--grid)}
+  .list li:first-child{border-top:0}
+  .list strong{font:700 19px/1.25 var(--display)}
+  .list p{margin:0}
+  .list .tech{color:var(--muted);font-size:15px;white-space:nowrap}
+
+  /* research + experience */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .panel{background:#fff;border:2px solid var(--ink);padding:26px 28px}
+  .panel h3{font-size:23px}
+  .math{white-space:nowrap}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{padding:0 0 18px 22px;border-left:3px solid var(--greybox);position:relative}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;background:var(--key);border:2px solid var(--ink)}
+  .timeline .when{color:var(--muted);font-size:14px}
+
+  /* contact */
+  .contact .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+  .contact p{max-width:34em;margin:0}
+  footer{padding:26px 0 40px;color:var(--muted);font-size:14px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .hero .wrap,.feature,.two{grid-template-columns:1fr}
+    .feature:nth-of-type(even) .media{order:0}
+    .list li{grid-template-columns:1fr}
+    .list .tech{white-space:normal}
+    nav ul{gap:14px}
+    nav ul li.hide-sm{display:none}
+    nav .me{font-size:16px}
+    nav .me .last{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="me" href="#top">Valentín<span class="last"> Quezada-Amour</span></a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li class="hide-sm"><a href="#other">Other work</a></li>
+      <li class="hide-sm"><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>I design the path before the player walks it.</h1>
+      <p class="lede">I'm Valentín, a game designer and developer. I design levels and puzzles, build them as prototypes, then put them in front of real players and change what doesn't work.</p>
+      <ul class="facts">
+        <li>B.S. Computer Science, UTEC</li>
+        <li>Unity &amp; VR</li>
+        <li>U.S. citizen, open to relocate</li>
+      </ul>
+      <div class="cta">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="resume.pdf">Download résumé</a>
+      </div>
+    </div>
+
+    <figure style="margin:0">
+      <!-- A gray-box level: grab the key, open the locked door, reach the exit -->
+      <svg class="map" viewBox="0 0 480 320" role="img" aria-labelledby="mapTitle">
+        <title id="mapTitle">Top-down gray-box level: the player walks from the start room, picks up a key in the next room, opens a locked door and reaches the exit.</title>
+        <rect class="room start" x="20"  y="170" width="140" height="130"/>
+        <rect class="room"       x="160" y="170" width="160" height="130"/>
+        <rect class="room"       x="320" y="170" width="140" height="130"/>
+        <rect class="room goal"  x="320" y="30"  width="140" height="140"/>
+        <!-- doorways (gaps in shared walls) -->
+        <rect fill="#C3CBD5" x="158" y="218" width="4" height="44"/>
+        <rect fill="#C3CBD5" x="318" y="218" width="4" height="44"/>
+        <rect class="door" x="368" y="165" width="44" height="10"/>
+        <!-- route -->
+        <path class="route" d="M70 240 L390 240 L390 100"/>
+        <!-- key, on the route -->
+        <g transform="translate(222 240)">
+          <circle class="key" cx="0" cy="0" r="11"/>
+          <rect class="key" x="9" y="-3" width="26" height="7"/>
+          <rect class="key" x="27" y="3" width="6" height="8"/>
+        </g>
+        <circle class="player" cx="390" cy="92" r="10"/>
+        <text class="label" x="32"  y="288">Start</text>
+        <text class="label" x="172" y="288">Key</text>
+        <text class="label" x="332" y="52">Exit</text>
+        <text class="label" x="400" y="196" fill="#D9482B">Locked</text>
+      </svg>
+      <figcaption class="map-caption">Every level I design starts as a sketch like this: where the player goes, what they need, and what stops them.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section id="projects">
+  <div class="wrap">
+    <h2>Selected projects</h2>
+
+    <article class="feature">
+      <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/mmK2nnArFMY" title="VR Escape Room gameplay" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div>
+        <h3>VR Escape Room</h3>
+        <p class="role">Level &amp; puzzle designer</p>
+        <p class="meta">UTEC Human–Computer Interaction, May–Jul 2024 · <a href="https://github.com/ValDLaw/FinalEscapeRoomIHC">Source on GitHub</a> · <a href="https://drive.google.com/drive/folders/1AH2Jh_o-7NjCmQ70UKoLrLcJjI1knnre">Project files</a></p>
+        <ul>
+          <li>Designed the puzzle flow and progression gating: where each key, lock and entry point goes, and in what order the player finds them.</li>
+          <li>Built and animated the interactive objects (buttons and triggers) and the mechanics behind them.</li>
+        </ul>
+        <p><span class="stat">4/5+ UX satisfaction</span> in user testing</p>
+        <ul class="tags"><li>Unity</li><li>C#</li><li>Oculus SDK</li><li>Level design</li></ul>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/R9BPhEMUrV0" title="VR Housing Walkthrough" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div>
+        <h3>VR Housing Walkthrough</h3>
+        <p class="role">Developer, La Mezcladora (UTEC Ventures)</p>
+        <p class="meta">Innovation internship, 2025–2026</p>
+        <ul>
+          <li>Took the team architect's Revit model of a new low-cost home and turned it into a navigable VR tour in Unity.</li>
+          <li>Ran it with families so they could walk through the house at full scale before it existed; their comments on materials and layout changed the physical design.</li>
+        </ul>
+        <p><span class="stat">70+ families</span> toured the house</p>
+        <ul class="tags"><li>Unity</li><li>VR</li><li>Revit</li><li>User testing</li></ul>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="media"><iframe src="https://www.youtube-nocookie.com/embed/9WK44oj9278" title="Pokémon: Master's Pursuit gameplay" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div>
+        <h3>Pokémon: Master's Pursuit</h3>
+        <p class="role">Creature animation</p>
+        <p class="meta">UTEC VR project, Oct–Dec 2024 · <a href="https://github.com/paolovasquezg/Pokemon_Masters_Pursuit">Source on GitHub</a></p>
+        <ul>
+          <li>A VR creature-catching game for Meta Quest 2: explore a forest across a day–night cycle, get close to a creature to start a capture scene, and throw to catch it.</li>
+          <li>Integrated the creature models and animated their movement, from free roaming in the forest to capture-scene patterns that speed up and change direction with difficulty.</li>
+        </ul>
+        <ul class="tags"><li>Unity</li><li>Meta XR SDK</li><li>Animator</li><li>Quest 2</li></ul>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="media tall"><img src="score-rush.png" alt="Score Rush leaderboard during the tournament: rank, points, streak, matches played and prediction record for each player" loading="lazy"></div>
+      <div>
+        <h3>Score Rush</h3>
+        <p class="role">Creator and systems designer</p>
+        <p class="meta">World Cup 2026, Jun–Jul 2026 · <a href="https://github.com/groverongo/nugget">Discord bot source</a> · <a href="https://www.instagram.com/score_rush/">Instagram</a></p>
+        <ul>
+          <li>Designed the whole scoring system for a World Cup prediction game: how each prediction earns points, the end-of-tournament awards and how rewards are split across the leaderboard.</li>
+          <li>Ran it live for seven weeks, from the first match to the final, through a Discord bot for predictions, a website with the leaderboard and an Instagram account.</li>
+          <li>Wrote bot features and the stats charts; one teammate set up the bot's architecture and reviewed every commit, and another built the website on our Supabase database.</li>
+        </ul>
+        <p><span class="stat">30 players</span> over seven weeks</p>
+        <ul class="tags"><li>Game systems</li><li>TypeScript</li><li>Python</li><li>Discord</li><li>Supabase</li></ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="other">
+  <div class="wrap">
+    <h2>Other work</h2>
+    <p class="intro">Software projects outside games, mostly built in small teams at UTEC.</p>
+    <ul class="list">
+      <li><strong>Geocito prototype</strong><p>Built the first website and AI responses of a housing-advisor chatbot for families, the prototype that became UTEC Ventures' <a href="https://www.geocito.org">Geocito</a>.</p><span class="tech">Web, OpenAI API</span></li>
+      <li><strong>Aurora</strong><p>A well-being chatbot for university students, with risk alerts and recommendation logic. <a href="https://valdlaw.github.io/pdfs/aurora-pitch.pdf">Pitch deck (PDF)</a></p><span class="tech">OpenAI API, Vue.js, AWS</span></li>
+      <li><strong>Image Similarity Search</strong><p>Upload an image and find the most similar ones, using Faiss, KD-Tree and R-Tree indexes. <a href="https://github.com/valeriaespinoza/image-retrieval-system">Source on GitHub</a></p><span class="tech">Python, Vue.js</span></li>
+      <li><strong>Blockchain Simulator</strong><p>A transaction ledger on BSTs and hash tables, with SHA-256 proof-of-work and indexed queries. <a href="https://valdlaw.github.io/pdfs/blockchain-report.pdf">Report (PDF)</a></p><span class="tech">C++</span></li>
+      <li><strong>TurtleBot4 Navigation</strong><p>A vision model that drove a robot through a cardboard maze, reading walls, traffic signs and QR checkpoints.</p><span class="tech">Python, OpenCV, ROS 2</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap two">
+    <div class="panel">
+      <h3>Research</h3>
+      <p class="meta">Longest path transversals in planar 3-trees, advised by Prof. Juan Gutiérrez</p>
+      <p>My thesis work is on a question Gallai asked in 1966: do all longest paths of a graph share a vertex? For my bachelor's thesis I proved they do in every planar 3-tree with <span class="math">Δ(G) &gt; (n − 2)/2</span>. I'm now extending that result to a larger class.</p>
+      <p>It's the same instinct I bring to level design: find the one point every route has to pass through.</p>
+    </div>
+    <div class="panel">
+      <h3>Experience</h3>
+      <ul class="timeline">
+        <li><strong>Program Manager, IB Masters</strong><br><span class="when">2024 – present</span><br>Lead 40+ tutors and 100+ client families; I've also prepared 300+ IB Diploma students in mathematics since 2022.</li>
+        <li><strong>Innovation Intern, La Mezcladora</strong><br><span class="when">2025 – 2026</span><br>Prototyped a physical–digital housing product in a team of six.</li>
+        <li><strong>B.S. Computer Science, UTEC</strong><br><span class="when">2021 – 2026</span><br>Top 10% of class, with a focus on algorithms and combinatorics.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Let's talk</h2>
+      <p>I'm looking for game design roles and can relocate right away. Email is the fastest way to reach me.</p>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="mailto:valentinquez64@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/valentinquezadaamour/">LinkedIn</a>
+      <a class="btn" href="https://github.com/ValentinQuezada">GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© 2026 Valentín Quezada-Amour</div></footer>
+</body>
+</html>
